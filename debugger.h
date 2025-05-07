@@ -7,7 +7,7 @@
 // as execution engine.
 //
 // Author:
-//   << YOUR NAME>
+//   << ROCELYN YOUNG>
 // 
 // Initial template:
 //   Ata Guvendi
@@ -19,6 +19,10 @@
 #pragma once
 
 #include "programgraph.h"
+#include "debugger.h"
+#include "execute.h"
+#include "programgraph.h"
+#include "ram.h"
 
 using namespace std;
 
@@ -27,7 +31,15 @@ class Debugger
 {
 private:
 
+struct STMT* Program;
 
+struct RAM* Memory;
+
+void unlinking(struct STMT* current, struct STMT* next);
+
+void linking(struct STMT* current, struct STMT* next);
+
+void advancing(struct STMT* current, struct STMT* next);
 
 public:
   Debugger(struct STMT* program);
