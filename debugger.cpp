@@ -7,7 +7,7 @@
 // as execution engine.
 //
 // Author:
-//   << YOUR NAME>
+//   <<Rocelyn Young>
 // 
 // Initial template:
 //   Ata Guvendi
@@ -20,6 +20,9 @@
 #include <string>
 
 #include "debugger.h"
+#include "execute.h"
+#include "programgraph.h"
+#include "ram.h"
 
 using namespace std;
 
@@ -29,6 +32,42 @@ using namespace std;
 //
 Debugger::Debugger(struct STMT* program)
 {
+  // Set up current and next statement
+    struct STMT* current_execute = program;
+    struct STMT* next_execute;
+
+  // Get the next statement and unlink
+  if (current_execute->stmt_type == STMT_ASSIGNMENT) {
+    struct STMT_ASSIGNMENT* assignment = current_execute->types.assignment;
+    next_execute = assignment->next_stmt;
+    assignment->next_stmt = nullptr;
+  }
+  else if (current_execute->stmt_type == STMT_FUNCTION_CALL) {
+    struct STMT_FUNCTION_CALL* function_call = current_execute->types.function_call;
+    next_execute = function_call->next_stmt;
+    function_call->next_stmt = nullptr;
+  }
+
+  else if (current_execute->stmt_type == STMT_PASS) {
+    struct STMT_PASS* pass = current_execute->types.pass;
+    next_execute = pass->next_stmt;
+    current_execute->types.pass = nullptr;
+  }
+
+  // Create RAM Memory
+  struct RAM* memory = ram_init();
+  
+  // Call  execute( ) to execute the current statement
+  struct ExecuteResult results = execute(current_execute, memory);
+
+  // relink the program
+
+
+  // advance current and next
+
+
+
+
 }
 
 
