@@ -31,33 +31,10 @@ using namespace std;
 // constructor:
 //
 Debugger::Debugger(struct STMT* program)
+: Program(program)
 {
-  // Set up current and next statement
-    struct STMT* current_execute = program;
-    struct STMT* next_execute;
-
-  // Get the next statement and unlink
-  unlinking(current_execute,next_execute);
-  
   // Create RAM Memory
-  struct RAM* memory = ram_init();
-
-  // Call  execute( ) to execute the current statement
-  struct ExecuteResult results = execute(current_execute, memory);
-
-  // relink the program
-  linking(current_execute, next_execute);
-
-  // advance current and next
-
-
-
-
-  // advance current and next
-
-
-
-
+  this->Memory = ram_init();
 }
 
 
@@ -77,6 +54,7 @@ Debugger::~Debugger()
 void Debugger::run()
 {
   string cmd;
+  string state;
   
   //
   // command loop until quit is entered:
@@ -90,6 +68,35 @@ void Debugger::run()
     if (cmd == "q") {
 
       break;
+    }
+    else if (cmd == "s") {
+      // Check state
+      if (state == "Completed") {
+        cout << "program has executed" << endl;
+      }
+
+      if (state == "Loaded") {
+        state == "Running";
+      }
+
+      if (state == "Running") {
+        // Set up current and next statement
+        struct STMT* current_execute = this->Program;
+        struct STMT* next_execute;
+
+      // Get the next statement and unlink
+        unlinking(current_execute,next_execute);
+
+      // Call  execute( ) to execute the current statement
+         struct ExecuteResult results = execute(current_execute, this->Memory);
+
+      // relink the program
+        linking(current_execute, next_execute);
+
+      // advance current and next. Unlinked again
+       advancing(current_execute,next_execute);
+      
+      }// if
     }
     else if (cmd == "h") {
       
@@ -117,6 +124,9 @@ void Debugger::run()
   
 }//run
 
+//
+// Given current, save the next statement and make the current next pointer into nullptr
+//
 void Debugger::unlinking(struct STMT* current, struct STMT* next) {
   if (current->stmt_type == STMT_ASSIGNMENT) {
     struct STMT_ASSIGNMENT* assignment = current->types.assignment;
@@ -136,6 +146,9 @@ void Debugger::unlinking(struct STMT* current, struct STMT* next) {
   }
 }
 
+//
+// Given current with nullptr as next statement, link it again by making the current's next point to the previously saved next
+//
 void Debugger::linking(struct STMT* current, struct STMT* next) {
   if (current->stmt_type == STMT_ASSIGNMENT) {
     struct STMT_ASSIGNMENT* assignment = current->types.assignment;
@@ -150,5 +163,28 @@ void Debugger::linking(struct STMT* current, struct STMT* next) {
   else if (current->stmt_type == STMT_PASS) {
     struct STMT_PASS* pass = current->types.pass;
     pass->next_stmt = next;
+  }
+}
+
+//
+// Assign current to tbe the next. Call unlink to save the next pointer while unliking it at the same time
+//
+void Debugger::advancing(struct STMT* current, struct STMT* next) {
+  if (current->stmt_type == STMT_ASSIGNMENT) {
+    struct STMT_ASSIGNMENT* assignment = current->types.assignment;
+    current =  assignment->next_stmt ;
+    unlinking(current,next);
+  }
+
+  else if (current->stmt_type == STMT_FUNCTION_CALL) {
+    struct STMT_FUNCTION_CALL* function_call = current->types.function_call;
+    current = function_call->next_stmt = next;
+    unlinking(current,next);
+  }
+
+  else if (current->stmt_type == STMT_PASS) {
+    struct STMT_PASS* pass = current->types.pass;
+    current = pass->next_stmt = next;
+    unlinking(current,next);
   }
 }
