@@ -115,7 +115,14 @@ void Debugger::run()
     // prints information about the variable varname
     // if it exists in memory, otherwise outputs "no such variable"
     //
-    else if (cmd == "p varname") {
+    else if (cmd == "p") {
+      cout << "p is pressed";
+      cout << "" ; // Provide space between command and variable input
+      string varname;
+      cin >> varname;
+
+      const char* name = varname.c_str();
+      struct RAM_VALUE* value = ram_read_cell_by_name(this->Memory, (char*) name);
 
     }
 
