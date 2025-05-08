@@ -102,20 +102,30 @@ void Debugger::run()
          struct ExecuteResult results = execute(current_execute, this->Memory);
          //cout << results.LastStmt << endl;
          cout << "execution" << endl;
+
+         // If execution sucess, continue
          if (results.Success == true) {
           cout << "Execute Success" << endl; 
           cout << results.LastStmt << endl;
+
+
+           // relink the program
+          linking(current_execute, next_execute);
+          cout << "relink" << endl;
+
+          // advance current and next. Unlinked again
+          advancing(current_execute,next_execute);
+          cout << "advancing" << endl;
+          //  cout << current_execute << endl;
+         }
+
+         else { 
+          // Don't continue with relinking/advancing. Change State to Completed
+          cout << "Execute Failed" << endl; 
+          this->State = "Completed";
          }
 
 
-      // relink the program
-        linking(current_execute, next_execute);
-        cout << "relink" << endl;
-
-      // advance current and next. Unlinked again
-       advancing(current_execute,next_execute);
-       cout << "advancing" << endl;
-      //  cout << current_execute << endl;
         }
       
       }// if
@@ -158,6 +168,7 @@ void Debugger::run()
 // Given current, save the next statement and make the current next pointer into nullptr
 //
 void Debugger::unlinking(struct STMT*& current, struct STMT*& next) {
+  // Check if current has already reach last statement; if yes, then set LastStatement to be true and State to be Completed
   if (current == NULL) {
     cout << "Now NULL" << endl;
     this->LastStatement = true;
