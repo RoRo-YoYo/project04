@@ -75,7 +75,6 @@ void Debugger::run()
     string subcmd = cmd.substr(0, 2);
 
     if (cmd == "q") {
-
       break;
     }
 
@@ -117,12 +116,41 @@ void Debugger::run()
     //
     else if (cmd == "p") {
       cout << "p is pressed";
-      cout << "" ; // Provide space between command and variable input
+      cout << " " ; // Provide space between command and variable input
+
       string varname;
       cin >> varname;
 
+      cout << "input proceed" << endl;
+
       const char* name = varname.c_str();
       struct RAM_VALUE* value = ram_read_cell_by_name(this->Memory, (char*) name);
+
+      if (value == NULL) {
+        cout << "no such variable" << endl;
+      }
+      else {
+        if (value->value_type  == RAM_TYPE_INT) {
+          cout << name << " (int): " << value->types.i;}
+
+        else if (value->value_type  == RAM_TYPE_PTR) {
+          cout << name << " (ptr): " << value->types.i;}
+
+        else if (value->value_type  == RAM_TYPE_BOOLEAN) {
+          cout << name << " (bool): " << value->types.i;}    
+
+        else if (value->value_type  == RAM_TYPE_REAL) {
+          cout << name << " (real): " << value->types.d;}  
+          
+        else if (value->value_type  == RAM_TYPE_PTR) {
+          cout << name << " (str): " << value->types.s;}       
+
+        else if (value->value_type  == RAM_TYPE_NONE) {
+          cout << name << " (none): None";}    
+
+        // Free existing variable from memory
+        ram_free_value(value);
+      }
 
     }
 
@@ -236,7 +264,6 @@ void Debugger::run()
         << endl;
     }
     else {
-      
       cout << "unknown command" << endl;
     }
     
@@ -303,7 +330,7 @@ void Debugger::linking(struct STMT*& current, struct STMT*& next) {
 void Debugger::advancing(struct STMT*& current, struct STMT*& next) {
   if (current->stmt_type == STMT_ASSIGNMENT) {
     struct STMT_ASSIGNMENT* assignment = current->types.assignment;
-    current =  assignment->next_stmt ;
+    current =  assignment->next_stmt;
   }
 
   else if (current->stmt_type == STMT_FUNCTION_CALL) {
