@@ -78,51 +78,90 @@ void Debugger::run()
     }
     else if (cmd == "w") {
       // Access the line number of the current statement and print out statement
-      int currentLine = current_execute->line;
+
+      if (this->LastStatement != true) {
+
+      // Create a copy of the current program to avoid influencing it outside of of the w command (Else, using both w and s would result in statement getting skipped)  
+      STMT* current_copy = current_execute;
+      int currentLine = current_copy->line;
       cout << "line " << currentLine << endl;
-      cout << currentLine << ": ";
 
-      if (current_execute->stmt_type == STMT_ASSIGNMENT) {
-        struct STMT_ASSIGNMENT* assignment = current_execute->types.assignment;
-        cout << assignment->var_name << " = "; // Print out variable name
+      // Get the next statement and unlink
+      unlinking(current_copy,next_execute);
+      cout << "unlinking" << endl;
+      cout << current_copy << endl;
+
+      programgraph_print(current_copy);
+
+      // relink the program
+      linking(current_copy, next_execute);
+                    cout << "relink" << endl;
+          
+      // advance current and next. Unlinked again
+      advancing(current_copy,next_execute);
+      cout << "advancing" << endl;
+      }
+
+
+
+    //   if (current_execute->stmt_type == STMT_ASSIGNMENT) {
+    //     struct STMT_ASSIGNMENT* assignment = current_execute->types.assignment;
+    //     cout << assignment->var_name << " = "; // Print out variable name
       
-      if ( assignment->rhs->types.expr != NULL) {
-        if ( assignment->rhs->types.expr->isBinaryExpr == true) {
-          cout << assignment->rhs->types.expr->lhs->element->element_value;
-          cout << assignment->rhs->types.expr->rhs->element->element_value;
-          //
-          // MISSING BINARY EXPRESSION OPERATOR
-          //
-        }
-        else {
-          cout << assignment->rhs->types.expr->lhs->element->element_value;
-        }
 
-      }
-      else {
+    //     if ( assignment->rhs->types.expr != NULL) {
+    //       if ( assignment->rhs->types.expr->isBinaryExpr == true) {
+    //         cout << assignment->rhs->types.expr->lhs->element->element_value;
+    //         cout << assignment->rhs->types.expr->rhs->element->element_value;
 
-      }
-    } // IF current_execute->stmt_type == STMT_ASSIGNMENT
+    //         cout << assignment->rhs->types.expr->
+    //         //
+    //         // MISSING BINARY EXPRESSION OPERATOR
+    //         //
+    //       }
+    //       else {
+    //         cout << assignment->rhs->types.expr->lhs->element->element_value;
+    //       }
 
-      //
-      // If a function call, acess function. Print it out and it's parameter
-      //
-      else if (current_execute->stmt_type == STMT_FUNCTION_CALL) {
-        struct STMT_FUNCTION_CALL* function_call = current_execute->types.function_call;
-        cout << function_call->function_name;
-        struct ELEMENT* val = function_call->parameter;
-        // If not parameter was given, print an empty parameter. Else, print out the parameter used
-        if (val == NULL) {
-          cout << "()" << endl;
-        }
-        else {
-          cout << "('" << val->element_value << "')" << endl;
-        }
-      } // ELSE IF current_execute->stmt_type == STMT_FUNCTION_CALL
+    //     } // if assignment->rhs->types.expr != NULL
 
-      else if (current_execute->stmt_type == STMT_PASS) {
-        cout << "pass" << endl;
-    } 
+    //     // Else, we have a function call as an assignment
+    //     //
+    //     else {
+    //       struct FUNCTION_CALL* function_call = assignment->rhs->types.function_call;
+    //       cout << function_call->function_name;
+    //       struct ELEMENT* val = function_call->parameter;
+
+    //       // If not parameter was given, print an empty parameter. Else, print out the parameter used
+    //       if (val == NULL) {
+    //         cout << "()" << endl;}
+    //     else {
+    //       cout << "('" << val->element_value << "')" << endl;
+    //     }
+    //     }
+    // } // IF current_execute->stmt_type == STMT_ASSIGNMENT
+
+
+    //   //
+    //   // If a function call, acesss function. Print it out and it's parameter
+    //   //
+    //   else if (current_execute->stmt_type == STMT_FUNCTION_CALL) {
+
+    //     struct STMT_FUNCTION_CALL* function_call = current_execute->types.function_call;
+    //     cout << function_call->function_name;
+    //     struct ELEMENT* val = function_call->parameter;
+    //     // If not parameter was given, print an empty parameter. Else, print out the parameter used
+    //     if (val == NULL) {
+    //       cout << "()" << endl;
+    //     }
+    //     else {
+    //       cout << "('" << val->element_value << "')" << endl;
+    //     }
+    //   } // ELSE IF current_execute->stmt_type == STMT_FUNCTION_CALL
+
+    //   else if (current_execute->stmt_type == STMT_PASS) {
+    //     cout << "pass" << endl;
+    // } 
   }
 
     else if (cmd == "s") {
@@ -145,6 +184,7 @@ void Debugger::run()
         cout << "unlinking" << endl;
         cout << current_execute << endl;
 
+        // if is is not the last statement, continue
         if (this->LastStatement != true) {
 
       // Call  execute( ) to execute the current statement
