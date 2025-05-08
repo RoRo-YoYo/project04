@@ -76,6 +76,55 @@ void Debugger::run()
 
       break;
     }
+    else if (cmd == "w") {
+      // Access the line number of the current statement and print out statement
+      int currentLine = current_execute->line;
+      cout << "line " << currentLine << endl;
+      cout << currentLine << ": ";
+
+      if (current_execute->stmt_type == STMT_ASSIGNMENT) {
+        struct STMT_ASSIGNMENT* assignment = current_execute->types.assignment;
+        cout << assignment->var_name << " = "; // Print out variable name
+      
+      if ( assignment->rhs->types.expr != NULL) {
+        if ( assignment->rhs->types.expr->isBinaryExpr == true) {
+          cout << assignment->rhs->types.expr->lhs->element->element_value;
+          cout << assignment->rhs->types.expr->rhs->element->element_value;
+          //
+          // MISSING BINARY EXPRESSION OPERATOR
+          //
+        }
+        else {
+          cout << assignment->rhs->types.expr->lhs->element->element_value;
+        }
+
+      }
+      else {
+
+      }
+    } // IF current_execute->stmt_type == STMT_ASSIGNMENT
+
+      //
+      // If a function call, acess function. Print it out and it's parameter
+      //
+      else if (current_execute->stmt_type == STMT_FUNCTION_CALL) {
+        struct STMT_FUNCTION_CALL* function_call = current_execute->types.function_call;
+        cout << function_call->function_name;
+        struct ELEMENT* val = function_call->parameter;
+        // If not parameter was given, print an empty parameter. Else, print out the parameter used
+        if (val == NULL) {
+          cout << "()" << endl;
+        }
+        else {
+          cout << "('" << val->element_value << "')" << endl;
+        }
+      } // ELSE IF current_execute->stmt_type == STMT_FUNCTION_CALL
+
+      else if (current_execute->stmt_type == STMT_PASS) {
+        cout << "pass" << endl;
+    } 
+  }
+
     else if (cmd == "s") {
       cout << "S has been pressed" << endl;
       // Check state
