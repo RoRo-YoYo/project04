@@ -36,6 +36,7 @@ Debugger::Debugger(struct STMT* program)
   // Create RAM Memory
   this->Memory = ram_init();
   this->State = "Loaded";
+  this->LastStatement = false;
 }
 
 
@@ -95,6 +96,8 @@ void Debugger::run()
         cout << "unlinking" << endl;
         cout << current_execute << endl;
 
+        if (this->LastStatement != true) {
+
       // Call  execute( ) to execute the current statement
          struct ExecuteResult results = execute(current_execute, this->Memory);
          //cout << results.LastStmt << endl;
@@ -113,7 +116,7 @@ void Debugger::run()
        advancing(current_execute,next_execute);
        cout << "advancing" << endl;
       //  cout << current_execute << endl;
-
+        }
       
       }// if
     } 
@@ -155,24 +158,31 @@ void Debugger::run()
 // Given current, save the next statement and make the current next pointer into nullptr
 //
 void Debugger::unlinking(struct STMT*& current, struct STMT*& next) {
-  // cout << current << endl;
-  if (current->stmt_type == STMT_ASSIGNMENT) {
-    struct STMT_ASSIGNMENT* assignment = current->types.assignment;
-    next = assignment->next_stmt;
-    assignment->next_stmt = nullptr;
-  }
-  else if (current->stmt_type == STMT_FUNCTION_CALL) {
-    struct STMT_FUNCTION_CALL* function_call = current->types.function_call;
-    next = function_call->next_stmt;
-    function_call->next_stmt = nullptr;
+  if (current == NULL) {
+    cout << "Now NULL" << endl;
+    this->LastStatement = true;
+    this->State = "Completed";
   }
 
-  else if (current->stmt_type == STMT_PASS) {
-    struct STMT_PASS* pass = current->types.pass;
-    next = pass->next_stmt;
-    pass->next_stmt = nullptr;
-  }
-  // cout << current << endl;
+  else {
+    // cout << current << endl;
+    if (current->stmt_type == STMT_ASSIGNMENT) {
+      struct STMT_ASSIGNMENT* assignment = current->types.assignment;
+      next = assignment->next_stmt;
+      assignment->next_stmt = nullptr;
+    }
+    else if (current->stmt_type == STMT_FUNCTION_CALL) {
+      struct STMT_FUNCTION_CALL* function_call = current->types.function_call;
+      next = function_call->next_stmt;
+      function_call->next_stmt = nullptr;
+    }
+
+    else if (current->stmt_type == STMT_PASS) {
+      struct STMT_PASS* pass = current->types.pass;
+      next = pass->next_stmt;
+      pass->next_stmt = nullptr;
+    }
+  } // else
 
 }
 
