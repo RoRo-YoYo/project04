@@ -35,6 +35,7 @@ Debugger::Debugger(struct STMT* program)
 {
   // Create RAM Memory
   this->Memory = ram_init();
+  this->State = "Loaded";
 }
 
 
@@ -54,8 +55,13 @@ Debugger::~Debugger()
 void Debugger::run()
 {
   string cmd;
-  string state;
-  
+
+ // Set up current and next statement
+    struct STMT* current_execute = this->Program;
+    struct STMT* next_execute;  
+    cout << current_execute << endl;
+
+
   //
   // command loop until quit is entered:
   //
@@ -70,33 +76,54 @@ void Debugger::run()
       break;
     }
     else if (cmd == "s") {
+      cout << "S has been pressed" << endl;
       // Check state
-      if (state == "Completed") {
+      if (this->State == "Completed") {
         cout << "program has executed" << endl;
       }
 
-      if (state == "Loaded") {
-        state == "Running";
+      if (this->State == "Loaded") {
+        this->State = "Running";
+        cout << "Was loaded. Now running" << endl;
       }
 
-      if (state == "Running") {
-        // Set up current and next statement
-        struct STMT* current_execute = this->Program;
-        struct STMT* next_execute;
+      if (this->State == "Running") {
+        cout << "Now running" << endl;
 
       // Get the next statement and unlink
         unlinking(current_execute,next_execute);
+        cout << "unlinking" << endl;
+        cout << current_execute << endl;
 
       // Call  execute( ) to execute the current statement
          struct ExecuteResult results = execute(current_execute, this->Memory);
+         //cout << results.LastStmt << endl;
+         cout << "execution" << endl;
+         if (results.Success == true) {
+          cout << "Execute Success" << endl; 
+          cout << results.LastStmt << endl;
+         }
+
 
       // relink the program
         linking(current_execute, next_execute);
+        cout << "relink" << endl;
 
       // advance current and next. Unlinked again
        advancing(current_execute,next_execute);
+       cout << "advancing" << endl;
+      //  cout << current_execute << endl;
+
       
       }// if
+    } 
+
+    //
+    // outputting the line # the debugger is going to execute next in the
+    // format “line n”. 
+    //
+    else if (cmd == "w") {
+
     }
     else if (cmd == "h") {
       
@@ -127,7 +154,8 @@ void Debugger::run()
 //
 // Given current, save the next statement and make the current next pointer into nullptr
 //
-void Debugger::unlinking(struct STMT* current, struct STMT* next) {
+void Debugger::unlinking(struct STMT*& current, struct STMT*& next) {
+  // cout << current << endl;
   if (current->stmt_type == STMT_ASSIGNMENT) {
     struct STMT_ASSIGNMENT* assignment = current->types.assignment;
     next = assignment->next_stmt;
@@ -142,14 +170,16 @@ void Debugger::unlinking(struct STMT* current, struct STMT* next) {
   else if (current->stmt_type == STMT_PASS) {
     struct STMT_PASS* pass = current->types.pass;
     next = pass->next_stmt;
-    current->types.pass = nullptr;
+    pass->next_stmt = nullptr;
   }
+  // cout << current << endl;
+
 }
 
 //
 // Given current with nullptr as next statement, link it again by making the current's next point to the previously saved next
 //
-void Debugger::linking(struct STMT* current, struct STMT* next) {
+void Debugger::linking(struct STMT*& current, struct STMT*& next) {
   if (current->stmt_type == STMT_ASSIGNMENT) {
     struct STMT_ASSIGNMENT* assignment = current->types.assignment;
     assignment->next_stmt = next;
@@ -167,24 +197,21 @@ void Debugger::linking(struct STMT* current, struct STMT* next) {
 }
 
 //
-// Assign current to tbe the next. Call unlink to save the next pointer while unliking it at the same time
+// Assign current to be the next. Call unlink to save the next pointer while unliking it at the same time
 //
-void Debugger::advancing(struct STMT* current, struct STMT* next) {
+void Debugger::advancing(struct STMT*& current, struct STMT*& next) {
   if (current->stmt_type == STMT_ASSIGNMENT) {
     struct STMT_ASSIGNMENT* assignment = current->types.assignment;
     current =  assignment->next_stmt ;
-    unlinking(current,next);
   }
 
   else if (current->stmt_type == STMT_FUNCTION_CALL) {
     struct STMT_FUNCTION_CALL* function_call = current->types.function_call;
-    current = function_call->next_stmt = next;
-    unlinking(current,next);
+    current = function_call->next_stmt;
   }
 
   else if (current->stmt_type == STMT_PASS) {
     struct STMT_PASS* pass = current->types.pass;
-    current = pass->next_stmt = next;
-    unlinking(current,next);
+    current = pass->next_stmt;
   }
 }
