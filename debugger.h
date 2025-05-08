@@ -37,6 +37,8 @@ struct RAM* Memory;
 
 string State;
 
+bool LastStatement;
+
 void unlinking(struct STMT*& current, struct STMT*& next);
 
 void linking(struct STMT*& current, struct STMT*& next);
