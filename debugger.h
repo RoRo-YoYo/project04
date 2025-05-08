@@ -35,11 +35,13 @@ struct STMT* Program;
 
 struct RAM* Memory;
 
-void unlinking(struct STMT* current, struct STMT* next);
+string State;
 
-void linking(struct STMT* current, struct STMT* next);
+void unlinking(struct STMT*& current, struct STMT*& next);
 
-void advancing(struct STMT* current, struct STMT* next);
+void linking(struct STMT*& current, struct STMT*& next);
+
+void advancing(struct STMT*& current, struct STMT*& next);
 
 public:
   Debugger(struct STMT* program);
