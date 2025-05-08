@@ -55,7 +55,7 @@ Debugger::~Debugger()
 //
 void Debugger::run()
 {
-  string cmd;
+    string cmd;
 
  // Set up current and next statement
     struct STMT* current_execute = this->Program;
@@ -70,12 +70,19 @@ void Debugger::run()
     
     cout << endl;
     cout << "Enter a command, type h for help. Type r to run. > " << endl;
-    cin >> cmd;
-    
+    // cin >> cmd;
+    getline(cin,cmd);
+    string subcmd = cmd.substr(0, 2);
+
     if (cmd == "q") {
 
       break;
     }
+
+    //
+    // outputting the line # the debugger is going to execute next in the
+    // format “line n”. 
+    //
     else if (cmd == "w") {
       // Access the line number of the current statement and print out statement
 
@@ -102,67 +109,51 @@ void Debugger::run()
       cout << "advancing" << endl;
       }
 
+    }
 
+    //
+    // prints information about the variable varname
+    // if it exists in memory, otherwise outputs "no such variable"
+    //
+    else if (cmd == "p varname") {
 
-    //   if (current_execute->stmt_type == STMT_ASSIGNMENT) {
-    //     struct STMT_ASSIGNMENT* assignment = current_execute->types.assignment;
-    //     cout << assignment->var_name << " = "; // Print out variable name
-      
+    }
 
-    //     if ( assignment->rhs->types.expr != NULL) {
-    //       if ( assignment->rhs->types.expr->isBinaryExpr == true) {
-    //         cout << assignment->rhs->types.expr->lhs->element->element_value;
-    //         cout << assignment->rhs->types.expr->rhs->element->element_value;
+    //
+    // print the entire program graph. Call the programgraph_print( )
+    // function defined in “programgraph.h”
+    // 
+    else if (cmd == "pg") {
+      programgraph_print(this->Program);
+    }
+    //
+    // show (output) the contents of memory by calling ram_print( )
+    // as defined in “ram.h”
+    //
+    else if (cmd == "sm") {
+      ram_print(this->Memory);
+    }
 
-    //         cout << assignment->rhs->types.expr->
-    //         //
-    //         // MISSING BINARY EXPRESSION OPERATOR
-    //         //
-    //       }
-    //       else {
-    //         cout << assignment->rhs->types.expr->lhs->element->element_value;
-    //       }
+    //
+    // show (output) the current state of the debugger. Output either “Loaded”, “Running”, or “Completed”
+    else if (cmd == "ss")
+      cout << this->State << endl;
 
-    //     } // if assignment->rhs->types.expr != NULL
+    //
+    // set a breakpoint at line n. If line n does not exist
+    // in the program graph, output “no such line”. If a breakpoint already exists on line n, output
+    // “breakpoint already exists”. Otherwise record the breakpoint in a data structure of your choice and output “breakpoint set”.
+    // Once a breakpoint is set, the only way to remove a breakpoint is via “cb” or “rb”
+    //
 
-    //     // Else, we have a function call as an assignment
-    //     //
-    //     else {
-    //       struct FUNCTION_CALL* function_call = assignment->rhs->types.function_call;
-    //       cout << function_call->function_name;
-    //       struct ELEMENT* val = function_call->parameter;
+    // Check for "b " and if it's exactly three characters
+    else if (subcmd == "b " && cmd.length() == 3) {
+      cout << "b n is pressed" << endl;
+      cout << cmd[2] << endl;
+      int nvalue = cmd[2] ;
+      cout << nvalue << endl;
 
-    //       // If not parameter was given, print an empty parameter. Else, print out the parameter used
-    //       if (val == NULL) {
-    //         cout << "()" << endl;}
-    //     else {
-    //       cout << "('" << val->element_value << "')" << endl;
-    //     }
-    //     }
-    // } // IF current_execute->stmt_type == STMT_ASSIGNMENT
-
-
-    //   //
-    //   // If a function call, acesss function. Print it out and it's parameter
-    //   //
-    //   else if (current_execute->stmt_type == STMT_FUNCTION_CALL) {
-
-    //     struct STMT_FUNCTION_CALL* function_call = current_execute->types.function_call;
-    //     cout << function_call->function_name;
-    //     struct ELEMENT* val = function_call->parameter;
-    //     // If not parameter was given, print an empty parameter. Else, print out the parameter used
-    //     if (val == NULL) {
-    //       cout << "()" << endl;
-    //     }
-    //     else {
-    //       cout << "('" << val->element_value << "')" << endl;
-    //     }
-    //   } // ELSE IF current_execute->stmt_type == STMT_FUNCTION_CALL
-
-    //   else if (current_execute->stmt_type == STMT_PASS) {
-    //     cout << "pass" << endl;
-    // } 
-  }
+    }
 
     else if (cmd == "s") {
       cout << "S has been pressed" << endl;
@@ -220,13 +211,6 @@ void Debugger::run()
       }// if
     } 
 
-    //
-    // outputting the line # the debugger is going to execute next in the
-    // format “line n”. 
-    //
-    else if (cmd == "w") {
-
-    }
     else if (cmd == "h") {
       
       cout << "Available commands:"
