@@ -18,6 +18,8 @@
 
 #include <iostream>
 #include <string>
+#include <algorithm>
+
 
 #include "debugger.h"
 #include "execute.h"
@@ -45,6 +47,7 @@ Debugger::Debugger(struct STMT* program)
 //
 Debugger::~Debugger()
 {
+  ram_destroy(this->Memory);
 }
 
 
@@ -60,8 +63,7 @@ void Debugger::run()
  // Set up current and next statement
     struct STMT* current_execute = this->Program;
     struct STMT* next_execute;  
-    cout << current_execute << endl;
-
+  // cout << current_execute << endl;
 
   //
   // command loop until quit is entered:
@@ -70,9 +72,9 @@ void Debugger::run()
     
     cout << endl;
     cout << "Enter a command, type h for help. Type r to run. > " << endl;
-    // cin >> cmd;
-    getline(cin,cmd);
-    string subcmd = cmd.substr(0, 2);
+    cin >> cmd;
+    //getline(cin,cmd);
+    //string subcmd = cmd.substr(0, 2);
 
     if (cmd == "q") {
       break;
@@ -94,18 +96,18 @@ void Debugger::run()
 
       // Get the next statement and unlink
       unlinking(current_copy,next_execute);
-      cout << "unlinking" << endl;
-      cout << current_copy << endl;
+      // cout << "unlinking" << endl;
+      // cout << current_copy << endl;
 
       programgraph_print(current_copy);
 
       // relink the program
       linking(current_copy, next_execute);
-                    cout << "relink" << endl;
+      // cout << "relink" << endl;
           
       // advance current and next. Unlinked again
       advancing(current_copy,next_execute);
-      cout << "advancing" << endl;
+      // cout << "advancing" << endl;
       }
 
     }
@@ -115,13 +117,10 @@ void Debugger::run()
     // if it exists in memory, otherwise outputs "no such variable"
     //
     else if (cmd == "p") {
-      cout << "p is pressed";
-      cout << " " ; // Provide space between command and variable input
+      // cout << " "; // Provide space between command and variable input
 
       string varname;
       cin >> varname;
-
-      cout << "input proceed" << endl;
 
       const char* name = varname.c_str();
       struct RAM_VALUE* value = ram_read_cell_by_name(this->Memory, (char*) name);
@@ -155,97 +154,120 @@ void Debugger::run()
     }
 
     //
-    // print the entire program graph. Call the programgraph_print( )
-    // function defined in “programgraph.h”
+    // print the entire program graph. Call the programgraph_print( ) function defined in “programgraph.h”
     // 
     else if (cmd == "pg") {
       programgraph_print(this->Program);
     }
+
+
     //
-    // show (output) the contents of memory by calling ram_print( )
-    // as defined in “ram.h”
+    // show (output) the contents of memory by calling ram_print( ) as defined in “ram.h”
     //
     else if (cmd == "sm") {
-      ram_print(this->Memory);
-    }
+      ram_print(this->Memory);}
 
     //
     // show (output) the current state of the debugger. Output either “Loaded”, “Running”, or “Completed”
+    //
     else if (cmd == "ss")
       cout << this->State << endl;
 
+
     //
-    // set a breakpoint at line n. If line n does not exist
-    // in the program graph, output “no such line”. If a breakpoint already exists on line n, output
+    // set a breakpoint at line n. If line n does not exist in the program graph, output “no such line”. If a breakpoint already exists on line n, output
     // “breakpoint already exists”. Otherwise record the breakpoint in a data structure of your choice and output “breakpoint set”.
     // Once a breakpoint is set, the only way to remove a breakpoint is via “cb” or “rb”
     //
+    else if (cmd == "b") {
+      this->lineNotFound = true;
+      int line;
+      cin >> line;
+      struct STMT* copy_program = this->Program;
+      cout << "b" << endl;
+      cout << lineNotFound << endl;
+      for (int numLine : this->VectorBreakpoint) {
+        if (numLine == line) {
+          lineNotFound = false;
+          cout << "breakpoint already exists" << endl;
+        }}
 
-    // Check for "b " and if it's exactly three characters
-    else if (subcmd == "b " && cmd.length() == 3) {
-      cout << "b n is pressed" << endl;
-      cout << cmd[2] << endl;
-      int nvalue = cmd[2] ;
-      cout << nvalue << endl;
+      if (lineNotFound == true) {
+        cout << "look through program";
+        BreakLineHelper(line,copy_program, NULL);}
 
+      if (this->lineNotFound == true) {
+        cout << "no such line exist" << endl;
+      }  
+    
+  }
+
+  //
+  // List all breakpoint in ascending order. If no breakpoint, print "no breakpoints"
+  //
+  else if (cmd == "lb" ) {
+
+    // If there is breakpointP(s), print in line in ascending order
+    if (this->VectorBreakpoint.size() != 0) {
+      sort(this->VectorBreakpoint.begin(), this->VectorBreakpoint.end());
+      cout << "breakpoints on lines: "; 
+      for (int numline : this->VectorBreakpoint){
+        cout << numline << " ";}
+      }
+    // else, no breakpoint  
+    else { 
+      cout << "no breakpoints" << endl;
     }
-
+  }
+  
+      //
+    // clear all breakpoints. Output "breakpoints cleared", even without no breakpoint"
+    //
+    else if (cmd == "cb") {
+      this->VectorBreakpoint.clear();
+      cout << "breakpoints cleared" << endl;
+    }
     else if (cmd == "s") {
-      cout << "S has been pressed" << endl;
       // Check state
       if (this->State == "Completed") {
         cout << "program has executed" << endl;
       }
 
       if (this->State == "Loaded") {
-        this->State = "Running";
-        cout << "Was loaded. Now running" << endl;
+        this->State = "Running"; // Change to Running
       }
 
       if (this->State == "Running") {
-        cout << "Now running" << endl;
 
-      // Get the next statement and unlink
+        // Get the next statement and unlink
         unlinking(current_execute,next_execute);
-        cout << "unlinking" << endl;
-        cout << current_execute << endl;
+       
+        // Call  execute() to execute the current statement
+        struct ExecuteResult results = execute(current_execute, this->Memory);
 
-        // if is is not the last statement, continue
-        if (this->LastStatement != true) {
+        // If error, put state as completed and link again, if applicable  
+        if (results.Success == false) {
+            this->State = "Completed";
+            //If not the last statement, link again
+            if (this->LastStatement == false) {
+              linking(current_execute, next_execute);}}
 
-      // Call  execute( ) to execute the current statement
-         struct ExecuteResult results = execute(current_execute, this->Memory);
-         //cout << results.LastStmt << endl;
-         cout << "execution" << endl;
+        // If run successfully      
+        else {
+            // If not the last statement, link and advance
+            if (this->LastStatement == false) {
+                // relink the program
+                  linking(current_execute, next_execute);
 
-         // If execution sucess, continue
-         if (results.Success == true) {
-          cout << "Execute Success" << endl; 
-          cout << results.LastStmt << endl;
+                // Advance current to be next.
+                  advancing(current_execute,next_execute);}
 
-
-           // relink the program
-          linking(current_execute, next_execute);
-          cout << "relink" << endl;
-
-          // advance current and next. Unlinked again
-          advancing(current_execute,next_execute);
-          cout << "advancing" << endl;
-          //  cout << current_execute << endl;
-         }
-
-         else { 
-          // Don't continue with relinking/advancing. Change State to Completed
-          cout << "Execute Failed" << endl; 
-          this->State = "Completed";
-         }
-
-
-        }
-      
+              // else, if the last statement, change state to Completed. Program has ended
+              else { 
+                this->State = "Completed";}
+           }  
       }// if
     } 
-
     else if (cmd == "h") {
       
       cout << "Available commands:"
@@ -271,38 +293,46 @@ void Debugger::run()
   
 }//run
 
+
 //
 // Given current, save the next statement and make the current next pointer into nullptr
 //
 void Debugger::unlinking(struct STMT*& current, struct STMT*& next) {
-  // Check if current has already reach last statement; if yes, then set LastStatement to be true and State to be Completed
-  if (current == NULL) {
-    cout << "Now NULL" << endl;
-    this->LastStatement = true;
-    this->State = "Completed";
-  }
+  // Check if the next will be the last statement; if yes, then set LastStatement to be true and State to be Completed
 
-  else {
-    // cout << current << endl;
     if (current->stmt_type == STMT_ASSIGNMENT) {
       struct STMT_ASSIGNMENT* assignment = current->types.assignment;
-      next = assignment->next_stmt;
-      assignment->next_stmt = nullptr;
+      if (assignment->next_stmt != nullptr) {
+        next = assignment->next_stmt;
+        assignment->next_stmt = nullptr;
+      }
+      else {
+        this->LastStatement = true;
+        this->State = "Completed";
+      }
     }
     else if (current->stmt_type == STMT_FUNCTION_CALL) {
       struct STMT_FUNCTION_CALL* function_call = current->types.function_call;
-      next = function_call->next_stmt;
-      function_call->next_stmt = nullptr;
+      if  (function_call->next_stmt != nullptr) {
+        next = function_call->next_stmt;
+        function_call->next_stmt = nullptr;}
+      else {
+        this->LastStatement = true;
+        this->State = "Completed";
+      }
     }
 
     else if (current->stmt_type == STMT_PASS) {
       struct STMT_PASS* pass = current->types.pass;
-      next = pass->next_stmt;
-      pass->next_stmt = nullptr;
+      if  (pass->next_stmt != nullptr) {
+        next = pass->next_stmt;
+        pass->next_stmt = nullptr;}
+      else {
+        this->LastStatement = true;
+        this->State = "Completed";
+      }
     }
   } // else
-
-}
 
 //
 // Given current with nullptr as next statement, link it again by making the current's next point to the previously saved next
@@ -343,3 +373,88 @@ void Debugger::advancing(struct STMT*& current, struct STMT*& next) {
     current = pass->next_stmt;
   }
 }
+
+void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
+  while (p != stopper) {
+
+    if (p->stmt_type == STMT_ASSIGNMENT) {
+      cout << "assignment stmt" << endl; 
+      struct STMT_ASSIGNMENT* assignment = p->types.assignment;
+      if (p->line == line) {
+        this->lineNotFound = false;
+        this->VectorBreakpoint.push_back(line);
+        cout << "breakpoint set" << endl;
+        break;
+      }
+      p = assignment->next_stmt;
+    }
+    else if (p->stmt_type == STMT_FUNCTION_CALL){
+      cout << "function call stmt" << endl; 
+      struct STMT_FUNCTION_CALL* function_call = p->types.function_call;
+      if (p->line == line) {
+        this->lineNotFound = false;
+        this->VectorBreakpoint.push_back(line);
+        cout << "breakpoint set" << endl;
+        break;
+      }
+       p = function_call->next_stmt;
+    }
+    else if (p->stmt_type == STMT_IF_THEN_ELSE) {
+      
+      cout << "if stmt" << endl; // print if statement
+      struct STMT_IF_THEN_ELSE* if_then_else = p->types.if_then_else; // Access the STMT_IF_THEN_ELSE struct
+      struct STMT* true_path = if_then_else->true_path; // Go inside the if statement body and recurse print
+      if (true_path->line == line) {
+        this->lineNotFound = false;
+        this->VectorBreakpoint.push_back(line);
+        cout << "breakpoint set" << endl;
+        break;
+      }
+
+      BreakLineHelper(line,true_path,if_then_else->next_stmt); 
+
+      struct STMT* false_path = if_then_else->false_path; //  print 
+
+      if (false_path != NULL && false_path != if_then_else->next_stmt && if_then_else->next_stmt->line != if_then_else->false_path->line) {
+        cout << "else" << endl; // print if statement
+        if (false_path->line == line) {
+          this->lineNotFound = false;
+          this->VectorBreakpoint.push_back(line);
+          cout << "breakpoint set" << endl;
+          break;
+        }
+        BreakLineHelper(line,false_path,if_then_else->next_stmt);
+      }// if
+
+      p = if_then_else->next_stmt;
+    }// else if
+
+    else if (p->stmt_type == STMT_WHILE_LOOP) {
+      cout << "while stmt" << endl; 
+      struct STMT_WHILE_LOOP* while_loop = p->types.while_loop;
+      struct STMT* loop_body = while_loop->loop_body;
+      
+      if (loop_body->line == line) {
+        this->lineNotFound = false;
+        this->VectorBreakpoint.push_back(line);
+        cout << "breakpoint set" << endl;
+        break;
+      }
+      BreakLineHelper(line,loop_body,p);
+      p = while_loop->next_stmt;
+    }
+
+    else if (p->stmt_type == STMT_PASS) {
+      cout<< "pass stmt" << endl; 
+      struct STMT_PASS* pass = p->types.pass;
+      if (p->line == line) {
+        this->lineNotFound = false;
+        this->VectorBreakpoint.push_back(line);
+        cout << "breakpoint set" << endl;
+        break;
+      }
+      p = pass->next_stmt;
+    }
+  }
+}
+
