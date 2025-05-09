@@ -18,6 +18,8 @@
 
 #pragma once
 
+#include <vector>
+
 #include "programgraph.h"
 #include "debugger.h"
 #include "execute.h"
@@ -37,13 +39,22 @@ struct RAM* Memory;
 
 string State;
 
+vector<int> VectorBreakpoint;
+
 bool LastStatement;
+
+bool lineNotFound;
 
 void unlinking(struct STMT*& current, struct STMT*& next);
 
 void linking(struct STMT*& current, struct STMT*& next);
 
 void advancing(struct STMT*& current, struct STMT*& next);
+
+void BreakLineHelper(int line,struct STMT* p,struct STMT* stopper);
+
+
+
 
 public:
   Debugger(struct STMT* program);
