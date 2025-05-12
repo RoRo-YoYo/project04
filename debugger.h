@@ -45,6 +45,8 @@ bool LastStatement;
 
 bool lineNotFound;
 
+int breakHitCounter;
+
 void unlinking(struct STMT*& current, struct STMT*& next);
 
 void linking(struct STMT*& current, struct STMT*& next);
