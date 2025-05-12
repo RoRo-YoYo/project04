@@ -69,6 +69,8 @@ Debugger::~Debugger()
 void Debugger::run()
 {
     string cmd;
+    bool GoAhead = false;
+
   //
   // command loop until quit is entered:
   //
@@ -87,17 +89,27 @@ void Debugger::run()
     //
     // run program from current point until ither hit breakpoint, error occur, or program ends:
     //
+
     else if (cmd == "r") {
       // Reset GoodtoGo
       this->GoodtoGo = true;
 
       // While it is not completes, no error, and didn't hit a break point for first time, loop steps
       while (this->State != "Completed" && this->errorOccur == false && this->GoodtoGo == true) {
-        StepHelper();}
+        StepHelper();
+      }
 
-      // already completed, say so
-      if (this->State == "Completed") {
-        cout << "program has completed" << endl;}
+      // Since it would never go to the portion of the "program has completed" during the this->State == "Completed") inside the helper function.
+      // Do so 
+      if (GoAhead == true) {
+        cout << "program has completed" << endl;
+      }
+
+      // already completed, go ahead say so next time
+      else if (this->State == "Completed") {
+        GoAhead = true;}
+
+
     } // else  if (cmd == "r")
 
     //
@@ -105,48 +117,6 @@ void Debugger::run()
     //
     else if (cmd == "w") {
       PrintLineHelper(true);
-    //   // Create a copy of the current program to avoid influencing current program outside of of the w command (Else, using both w and s would result in a statement getting skipped)  
-    //   struct STMT* current_copy = current_execute;
-    //   struct STMT* next_copy;
-
-    //       if (this->State == "Loaded" ) {
-    //       // Access the line number of the first statement
-    //       int currentLine = this->Program->line;
-    //       // print put line number
-    //       cout << "line " << currentLine << endl;
-
-    //       // Unlink and get current program
-    //       unlinking(current_copy,next_copy);
-    //       programgraph_print(current_copy); 
-
-    //       // if not the last statement, relink
-    //         if (this->LastStatement == false) {
-    //       // relink the program
-    //         linking(current_copy, next_copy);}
-                      
-    //       //else, it is completed  
-    //         else {
-    //         this->State = "Completed";}
-    //     }
-    //     if (this->State == "Running" ) {
-    //         // Access the line number of the current statement
-    //         int currentLine = current_copy->line;
-    //         // print put line number
-    //         cout << "line " << currentLine << endl;
-
-    //         // Unlink and get current program
-    //         unlinking(current_copy,next_copy);
-
-    //         programgraph_print(current_copy); 
-
-    //         // if not the last statement, relink
-    //         if (this->LastStatement == false) {
-    //           // relink the program
-    //           linking(current_copy, next_copy);}
-    //       }
-    //   else if (this->State == "Completed"){
-    //       cout << "completed execution" << endl;
-    //       // this->State = "Completed"
     // }
   }
 
@@ -234,7 +204,7 @@ void Debugger::run()
         BreakLineHelper(line,copy_program, NULL);}
 
       if (this->lineNotFound == true) {
-        cout << "no such line exist" << endl;
+        cout << "no such line" << endl;
       }  
     
   }
@@ -252,14 +222,14 @@ void Debugger::run()
         if (this->VectorBreakpoint[index] == lineRemove) {
           this->VectorBreakpoint.erase (this->VectorBreakpoint.begin() + index); // Convert index into iterator. Erase.
           lineFound = true; // line found
-          cout << "breakpoint remove";
+          cout << "breakpoint removed";
           break;
         }; // if
       } // for
 
       // If no line is found, then print "no such line"
       if (lineFound == false) {
-        cout << "no such line";
+        cout << "no such breakpoint";
       }
     }
 
@@ -547,8 +517,8 @@ void Debugger::StepHelper() {
 
 void Debugger::PrintLineHelper(bool printLineNum) {
   // Create a copy of the current program to avoid influencing current program outside of of the w command (Else, using both w and s would result in a statement getting skipped)  
-  struct STMT* current_copy = current_execute;
-  struct STMT* next_copy;
+    struct STMT* current_copy = current_execute;
+    struct STMT* next_copy;
 
     if (this->State == "Loaded" ) {
     // Access the line number of the first statement
