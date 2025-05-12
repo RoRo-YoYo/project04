@@ -88,18 +88,38 @@ void Debugger::run()
       struct STMT* current_copy = current_execute;
       struct STMT* next_copy;
 
-      cout << "w - LastStatement:" << this->LastStatement << endl;
+      // cout << "w - LastStatement:" << this->LastStatement << endl;
       // programgraph_print(current_copy);
       // programgraph_destroy(current_copy);
+  
+        // if (this->State == "Loaded" ) {
+        //   // Access the line number of the first statement
+        //   int currentLine = this->Program->line;
+        //   // print put line number
+        //   cout << "line " << currentLine << endl;
+        //   programgraph_print(current_copy); 
 
-      if (this->LastStatement == false) {      
-        if (this->State == "Loaded" ) {
+        // }
+          if (this->State == "Loaded" ) {
           // Access the line number of the first statement
           int currentLine = this->Program->line;
           // print put line number
           cout << "line " << currentLine << endl;
+
+          // Unlink and get current program
+          unlinking(current_copy,next_copy);
+          programgraph_print(current_copy); 
+
+          // if not the last statement, relink
+            if (this->LastStatement == false) {
+          // relink the program
+            linking(current_copy, next_copy);}
+                      
+          //else, it is completed  
+            else {
+            this->State = "Completed";}
         }
-        else if (this->State == "Running") {
+        if (this->State == "Running" ) {
             // Access the line number of the current statement
             int currentLine = current_copy->line;
             // print put line number
@@ -110,11 +130,19 @@ void Debugger::run()
 
             programgraph_print(current_copy); 
 
-            // // relink the program
-            linking(current_copy, next_copy);
-          }}
-      if (this->State == "Completed"){
+            // if not the last statement, relink
+            if (this->LastStatement == false) {
+              // relink the program
+              linking(current_copy, next_copy);}
+            
+            // //else, it is completed  
+            // else {
+            //   this->State = "Completed";
+            // }
+          }
+      else if (this->State == "Completed"){
           cout << "completed execution" << endl;
+          // this->State = "Completed"
 
     }
   }
@@ -221,14 +249,14 @@ void Debugger::run()
     // Loop through existing breakpoint
     for (size_t index = 0; index < this->VectorBreakpoint.size(); index++) {
       if (this->VectorBreakpoint[index] == lineRemove) {
-        this->VectorBreakpoint.erase (this->VectorBreakpoint.begin() + index); // Convert into iterator. Erase.
-        lineFound = true;
+        this->VectorBreakpoint.erase (this->VectorBreakpoint.begin() + index); // Convert index into iterator. Erase.
+        lineFound = true; // line found
         cout << "breakpoint remove";
         break;
       }; // if
     } // for
 
-
+    // If no line is found, then print "no such line"
     if (lineFound == false) {
       cout << "no such line";
     }
@@ -252,20 +280,20 @@ void Debugger::run()
     }
   }
   
-      //
+    //
     // clear all breakpoints. Output "breakpoints cleared", even without no breakpoint"
     //
-    else if (cmd == "cb") {
+  else if (cmd == "cb") {
       this->VectorBreakpoint.clear();
       cout << "breakpoints cleared" << endl;
     }
     else if (cmd == "s") {
       // Check state
-      if (this->LastStatement == true) {
-        cout << "This is the last statement" << endl;
-      }
+      // if (this->LastStatement == true) {
+      //   cout << "This is the last statement" << endl;
+      // }
       if (this->State == "Completed") {
-        cout << "program has executed" << endl;
+        cout << "program has completed" << endl;
       }
 
       if (this->State == "Loaded") {
@@ -303,6 +331,7 @@ void Debugger::run()
            }  
       }// if
     } 
+
     else if (cmd == "h") {
       
       cout << "Available commands:"
@@ -343,7 +372,7 @@ void Debugger::unlinking(struct STMT*& current, struct STMT*& next) {
       }
       else {
         this->LastStatement = true;
-        this->State = "Completed";
+        // this->State = "Completed";
       }
     }
     else if (current->stmt_type == STMT_FUNCTION_CALL) {
@@ -353,7 +382,7 @@ void Debugger::unlinking(struct STMT*& current, struct STMT*& next) {
         function_call->next_stmt = nullptr;}
       else {
         this->LastStatement = true;
-        this->State = "Completed";
+        // this->State = "Completed";
       }
     }
 
@@ -364,7 +393,7 @@ void Debugger::unlinking(struct STMT*& current, struct STMT*& next) {
         pass->next_stmt = nullptr;}
       else {
         this->LastStatement = true;
-        this->State = "Completed";
+        // this->State = "Completed";
       }
     }
   } // else
@@ -413,36 +442,36 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
   while (p != stopper) {
 
     if (p->stmt_type == STMT_ASSIGNMENT) {
-      cout << "assignment stmt" << endl; 
+      // cout << "assignment stmt" << endl; 
       struct STMT_ASSIGNMENT* assignment = p->types.assignment;
       if (p->line == line) {
         this->lineNotFound = false;
         this->VectorBreakpoint.push_back(line);
-        cout << "breakpoint set" << endl;
+        // cout << "breakpoint set" << endl;
         break;
       }
       p = assignment->next_stmt;
     }
     else if (p->stmt_type == STMT_FUNCTION_CALL){
-      cout << "function call stmt" << endl; 
+      // cout << "function call stmt" << endl; 
       struct STMT_FUNCTION_CALL* function_call = p->types.function_call;
       if (p->line == line) {
         this->lineNotFound = false;
         this->VectorBreakpoint.push_back(line);
-        cout << "breakpoint set" << endl;
+        // cout << "breakpoint set" << endl;
         break;
       }
        p = function_call->next_stmt;
     }
     else if (p->stmt_type == STMT_IF_THEN_ELSE) {
       
-      cout << "if stmt" << endl; // print if statement
+      // cout << "if stmt" << endl; // print if statement
       struct STMT_IF_THEN_ELSE* if_then_else = p->types.if_then_else; // Access the STMT_IF_THEN_ELSE struct
       struct STMT* true_path = if_then_else->true_path; // Go inside the if statement body and recurse print
       if (true_path->line == line) {
         this->lineNotFound = false;
         this->VectorBreakpoint.push_back(line);
-        cout << "breakpoint set" << endl;
+        // cout << "breakpoint set" << endl;
         break;
       }
 
@@ -455,7 +484,7 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
         if (false_path->line == line) {
           this->lineNotFound = false;
           this->VectorBreakpoint.push_back(line);
-          cout << "breakpoint set" << endl;
+          // cout << "breakpoint set" << endl;
           break;
         }
         BreakLineHelper(line,false_path,if_then_else->next_stmt);
@@ -465,14 +494,14 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
     }// else if
 
     else if (p->stmt_type == STMT_WHILE_LOOP) {
-      cout << "while stmt" << endl; 
+      // cout << "while stmt" << endl; 
       struct STMT_WHILE_LOOP* while_loop = p->types.while_loop;
       struct STMT* loop_body = while_loop->loop_body;
       
       if (loop_body->line == line) {
         this->lineNotFound = false;
         this->VectorBreakpoint.push_back(line);
-        cout << "breakpoint set" << endl;
+        // cout << "breakpoint set" << endl;
         break;
       }
       BreakLineHelper(line,loop_body,p);
@@ -480,12 +509,12 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
     }
 
     else if (p->stmt_type == STMT_PASS) {
-      cout<< "pass stmt" << endl; 
+      // cout<< "pass stmt" << endl; 
       struct STMT_PASS* pass = p->types.pass;
       if (p->line == line) {
         this->lineNotFound = false;
         this->VectorBreakpoint.push_back(line);
-        cout << "breakpoint set" << endl;
+        // cout << "breakpoint set" << endl;
         break;
       }
       p = pass->next_stmt;
