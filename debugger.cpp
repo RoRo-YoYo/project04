@@ -37,9 +37,18 @@ Debugger::Debugger(struct STMT* program)
 {
   // Create RAM Memory
   this->Memory = ram_init();
-  this->State = "Loaded";
-  this->LastStatement = false;
-  this->breakHitCounter = 0;
+
+  // Set up other variable
+  this->State = "Loaded"; //Kepp track of state
+  this-> errorOccur = false; // Keep track of error
+  this->LastStatement = false; // Keep track whether we are in last statement
+  this->breakHitCounter = 0; // Keep track whether a breakpoint has been hit or not
+
+
+
+   // Set up current and next statement
+  this->current_execute = this->Program;
+  next_execute;  
 }
 
 
@@ -60,12 +69,6 @@ Debugger::~Debugger()
 void Debugger::run()
 {
     string cmd;
-
- // Set up current and next statement
-    struct STMT* current_execute = this->Program;
-    struct STMT* next_execute;  
-  // cout << current_execute << endl;
-
   //
   // command loop until quit is entered:
   //
@@ -82,11 +85,21 @@ void Debugger::run()
     }
 
     //
-    // run program from current point until eithe rhit breakpoint, error occure, or program ends:
+    // run program from current point until eithe rhit breakpoint, error occur, or program ends:
     //
     else if (cmd == "r") {
-      cout << "running" << endl;
-    }
+      // Reset GoodtoGo
+      this->GoodtoGo = true;
+
+      // While it is not completes, no error, and didn't hit a break point for first time, loop steps
+      while (this->State != "Completed" && this->errorOccur == false && this->GoodtoGo == true) {
+        StepHelper();
+      }
+
+      // already completed, say so
+      if (this->State == "Completed") {
+        cout << "program has completed" << endl;}
+  }
 
     //
     // outputting the line # the debugger is going to execute next in the format “line n”. 
@@ -277,66 +290,67 @@ void Debugger::run()
       cout << "breakpoints cleared" << endl;
     }
     else if (cmd == "s") {
-      // Check state
-      bool GoodtoGo = true;
-      if (this->State == "Completed") {
-        cout << "program has completed" << endl;
-      }
+      StepHelper();
+      // // Check state
+      // bool GoodtoGo = true;
+      // if (this->State == "Completed") {
+      //   cout << "program has completed" << endl;
+      // }
 
-      if (this->State == "Loaded") {
-        this->State = "Running"; // Change to Running
-      }
+      // if (this->State == "Loaded") {
+      //   this->State = "Running"; // Change to Running
+      // }
 
-      if (this->State == "Running") {
-        // check for breakpoiny
-        for (int line : this->VectorBreakpoint) {
-          if (line == current_execute->line) { // if a line match was found, check it had NOT been hit before
-            if (this->breakHitCounter != 1 ) {
-            cout << "hit breakpoint at line " << current_execute->line << endl; // Print
-            this->breakHitCounter++;  // Increase counter
-            GoodtoGo = false; // Set GoodtoGo to be false
-            break;}
-           else {
-            GoodtoGo = true; // if it had been already hit before, then good to go
-            break;}
-          }
-        } 
-        // } // if had not hit a breakpoint
+      // if (this->State == "Running") {
+      //   // check for breakpoiny
+      //   for (int line : this->VectorBreakpoint) {
+      //     if (line == current_execute->line) { // if a line match was found, check it had NOT been hit before
+      //       if (this->breakHitCounter != 1 ) {
+      //       cout << "hit breakpoint at line " << current_execute->line << endl; // Print
+      //       this->breakHitCounter++;  // Increase counter
+      //       GoodtoGo = false; // Set GoodtoGo to be false
+      //       break;}
+      //      else {
+      //       GoodtoGo = true; // if it had been already hit before, then good to go
+      //       break;}
+      //     }
+      //   } 
+      //   // } // if had not hit a breakpoint
 
-        if (GoodtoGo == true ) {
-        // reset break hit counter for 
-          this->breakHitCounter = 0 ;
-          GoodtoGo = true;
+      //   if (GoodtoGo == true ) {
+      //   // reset break hit counter for 
+      //     this->breakHitCounter = 0 ;
+      //     GoodtoGo = true;
 
-        // Get the next statement and unlink
-        unlinking(current_execute,next_execute);
+      //   // Get the next statement and unlink
+      //   unlinking(current_execute,next_execute);
        
-        // Call  execute() to execute the current statement
-        struct ExecuteResult results = execute(current_execute, this->Memory);
+      //   // Call  execute() to execute the current statement
+      //   struct ExecuteResult results = execute(current_execute, this->Memory);
 
-        // If error, put state as completed and link again, if applicable  
-        if (results.Success == false) {
-            this->State = "Completed";
-            //If not the last statement, link again
-            if (this->LastStatement == false) {
-              linking(current_execute, next_execute);}}
+      //   // If error, put state as completed and link again, if applicable  
+      //   if (results.Success == false) {
+      //       this->State = "Completed";
+      //       //If not the last statement, link again
+      //       if (this->LastStatement == false) {
+      //         linking(current_execute, next_execute);}}
 
-        // If run successfully      
-        else {
-            // If not the last statement, link and advance
-            if (this->LastStatement == false) {
-                // relink the program
-                  linking(current_execute, next_execute);
+      //   // If run successfully      
+      //   else {
+      //       // If not the last statement, link and advance
+      //       if (this->LastStatement == false) {
+      //           // relink the program
+      //             linking(current_execute, next_execute);
 
-                // Advance current to be next.
-                  advancing(current_execute,next_execute);}
+      //           // Advance current to be next.
+      //             advancing(current_execute,next_execute);}
 
-              // else, if the last statement, change state to Completed. Program has ended
-              else { 
-                this->State = "Completed";}
-           } // else if run successfully  
-        }
-      }// if running
+      //         // else, if the last statement, change state to Completed. Program has ended
+      //         else { 
+      //           this->State = "Completed";}
+      //      } // else if run successfully  
+      //   }
+      // }// if running
     } // else if cmd == s
 
     else if (cmd == "h") {
@@ -389,7 +403,6 @@ void Debugger::unlinking(struct STMT*& current, struct STMT*& next) {
         function_call->next_stmt = nullptr;}
       else {
         this->LastStatement = true;
-        // this->State = "Completed";
       }
     }
 
@@ -400,7 +413,6 @@ void Debugger::unlinking(struct STMT*& current, struct STMT*& next) {
         pass->next_stmt = nullptr;}
       else {
         this->LastStatement = true;
-        // this->State = "Completed";
       }
     }
   } // else
@@ -529,3 +541,67 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
   }
 }
 
+void Debugger::StepHelper() {
+  // Check state
+  this->GoodtoGo = true;
+  if (this->State == "Completed") {
+    cout << "program has completed" << endl;
+  }
+
+  if (this->State == "Loaded") {
+    this->State = "Running"; // Change to Running
+  }
+
+  if (this->State == "Running") {
+    // check for breakpoiny
+    for (int line : this->VectorBreakpoint) {
+      if (line == current_execute->line) { // if a line match was found, check it had NOT been hit before
+        if (this->breakHitCounter != 1 ) {
+        cout << "hit breakpoint at line " << current_execute->line << endl; // Print
+        this->breakHitCounter++;  // Increase counter
+        this->GoodtoGo = false; // Set GoodtoGo to be false
+        break;}
+       else {
+        this->GoodtoGo = true; // if it had been already hit before, then good to go
+        break;}
+      }
+    } 
+    // } // if had not hit a breakpoint
+
+    if (this->GoodtoGo == true ) {
+    // reset break hit counter for 
+      this->breakHitCounter = 0 ;
+      GoodtoGo = true;
+
+    // Get the next statement and unlink
+    unlinking(current_execute,next_execute);
+   
+    // Call  execute() to execute the current statement
+    struct ExecuteResult results = execute(current_execute, this->Memory);
+
+    // If error, put state as completed and link again, if applicable  
+    if (results.Success == false) {
+        this->State = "Completed";
+        this-> errorOccur = true;
+
+        //If not the last statement, link again
+        if (this->LastStatement == false) {
+          linking(current_execute, next_execute);}}
+
+    // If run successfully      
+    else {
+        // If not the last statement, link and advance
+        if (this->LastStatement == false) {
+            // relink the program
+              linking(current_execute, next_execute);
+
+            // Advance current to be next.
+              advancing(current_execute,next_execute);}
+
+          // else, if the last statement, change state to Completed. Program has ended
+          else { 
+            this->State = "Completed";}
+       } // else if run successfully  
+    }
+  }// if running
+}
