@@ -39,6 +39,7 @@ Debugger::Debugger(struct STMT* program)
   this->Memory = ram_init();
   this->State = "Loaded";
   this->LastStatement = false;
+  this->breakHitCounter = 0;
 }
 
 
@@ -81,6 +82,13 @@ void Debugger::run()
     }
 
     //
+    // run program from current point until eithe rhit breakpoint, error occure, or program ends:
+    //
+    else if (cmd == "r") {
+      cout << "running" << endl;
+    }
+
+    //
     // outputting the line # the debugger is going to execute next in the format “line n”. 
     //
     else if (cmd == "w") {
@@ -88,18 +96,6 @@ void Debugger::run()
       struct STMT* current_copy = current_execute;
       struct STMT* next_copy;
 
-      // cout << "w - LastStatement:" << this->LastStatement << endl;
-      // programgraph_print(current_copy);
-      // programgraph_destroy(current_copy);
-  
-        // if (this->State == "Loaded" ) {
-        //   // Access the line number of the first statement
-        //   int currentLine = this->Program->line;
-        //   // print put line number
-        //   cout << "line " << currentLine << endl;
-        //   programgraph_print(current_copy); 
-
-        // }
           if (this->State == "Loaded" ) {
           // Access the line number of the first statement
           int currentLine = this->Program->line;
@@ -134,16 +130,10 @@ void Debugger::run()
             if (this->LastStatement == false) {
               // relink the program
               linking(current_copy, next_copy);}
-            
-            // //else, it is completed  
-            // else {
-            //   this->State = "Completed";
-            // }
           }
       else if (this->State == "Completed"){
           cout << "completed execution" << endl;
           // this->State = "Completed"
-
     }
   }
 
@@ -219,16 +209,15 @@ void Debugger::run()
       int line;
       cin >> line;
       struct STMT* copy_program = this->Program;
-      cout << "b" << endl;
-      cout << lineNotFound << endl;
       for (int numLine : this->VectorBreakpoint) {
         if (numLine == line) {
           lineNotFound = false;
           cout << "breakpoint already exists" << endl;
+          // COUT HERE THE CURRENT STATEMENT
         }}
 
-      if (lineNotFound == true) {
-        cout << "look through program";
+      if (this->lineNotFound == true) {
+        // look through program and search for break line
         BreakLineHelper(line,copy_program, NULL);}
 
       if (this->lineNotFound == true) {
@@ -301,6 +290,20 @@ void Debugger::run()
       }
 
       if (this->State == "Running") {
+        // if it had not already prevously hit a breakpoint, then check for breakpoint
+        if (this->breakHitCounter != 1 ) {
+        // Check if the current line is a breakpoint
+        for (int line : this->VectorBreakpoint) {
+          if (line == current_execute->line) {
+            this->breakHitCounter++;
+            cout << "hit breakpoint at line " << current_execute->line << endl;
+            break;
+          }} 
+        } // if had not hit a breakpoint
+
+        else {
+        // reset breakhit counter for next break point 
+          this->breakHitCounter = 0 ;
 
         // Get the next statement and unlink
         unlinking(current_execute,next_execute);
@@ -328,9 +331,10 @@ void Debugger::run()
               // else, if the last statement, change state to Completed. Program has ended
               else { 
                 this->State = "Completed";}
-           }  
-      }// if
-    } 
+           } // else if run successfully  
+        }
+      }// if running
+    } // else if cmd == s
 
     else if (cmd == "h") {
       
