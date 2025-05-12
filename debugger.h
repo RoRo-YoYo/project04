@@ -35,17 +35,27 @@ private:
 
 struct STMT* Program;
 
+// struct STMT* current_execute;
+// struct STMT* next_execute;  
+
 struct RAM* Memory;
 
 string State;
 
 vector<int> VectorBreakpoint;
 
+struct STMT* current_execute;
+struct STMT* next_execute;  
+
 bool LastStatement;
 
 bool lineNotFound;
 
 int breakHitCounter;
+
+bool GoodtoGo;
+
+bool errorOccur;
 
 void unlinking(struct STMT*& current, struct STMT*& next);
 
@@ -55,8 +65,7 @@ void advancing(struct STMT*& current, struct STMT*& next);
 
 void BreakLineHelper(int line,struct STMT* p,struct STMT* stopper);
 
-
-
+void StepHelper();
 
 public:
   Debugger(struct STMT* program);
