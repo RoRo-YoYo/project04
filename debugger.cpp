@@ -85,7 +85,7 @@ void Debugger::run()
     }
 
     //
-    // run program from current point until eithe rhit breakpoint, error occur, or program ends:
+    // run program from current point until ither hit breakpoint, error occur, or program ends:
     //
     else if (cmd == "r") {
       // Reset GoodtoGo
@@ -93,61 +93,61 @@ void Debugger::run()
 
       // While it is not completes, no error, and didn't hit a break point for first time, loop steps
       while (this->State != "Completed" && this->errorOccur == false && this->GoodtoGo == true) {
-        StepHelper();
-      }
+        StepHelper();}
 
       // already completed, say so
       if (this->State == "Completed") {
         cout << "program has completed" << endl;}
-  }
+    } // else  if (cmd == "r")
 
     //
     // outputting the line # the debugger is going to execute next in the format “line n”. 
     //
     else if (cmd == "w") {
-      // Create a copy of the current program to avoid influencing current program outside of of the w command (Else, using both w and s would result in a statement getting skipped)  
-      struct STMT* current_copy = current_execute;
-      struct STMT* next_copy;
+      PrintLineHelper(true);
+    //   // Create a copy of the current program to avoid influencing current program outside of of the w command (Else, using both w and s would result in a statement getting skipped)  
+    //   struct STMT* current_copy = current_execute;
+    //   struct STMT* next_copy;
 
-          if (this->State == "Loaded" ) {
-          // Access the line number of the first statement
-          int currentLine = this->Program->line;
-          // print put line number
-          cout << "line " << currentLine << endl;
+    //       if (this->State == "Loaded" ) {
+    //       // Access the line number of the first statement
+    //       int currentLine = this->Program->line;
+    //       // print put line number
+    //       cout << "line " << currentLine << endl;
 
-          // Unlink and get current program
-          unlinking(current_copy,next_copy);
-          programgraph_print(current_copy); 
+    //       // Unlink and get current program
+    //       unlinking(current_copy,next_copy);
+    //       programgraph_print(current_copy); 
 
-          // if not the last statement, relink
-            if (this->LastStatement == false) {
-          // relink the program
-            linking(current_copy, next_copy);}
+    //       // if not the last statement, relink
+    //         if (this->LastStatement == false) {
+    //       // relink the program
+    //         linking(current_copy, next_copy);}
                       
-          //else, it is completed  
-            else {
-            this->State = "Completed";}
-        }
-        if (this->State == "Running" ) {
-            // Access the line number of the current statement
-            int currentLine = current_copy->line;
-            // print put line number
-            cout << "line " << currentLine << endl;
+    //       //else, it is completed  
+    //         else {
+    //         this->State = "Completed";}
+    //     }
+    //     if (this->State == "Running" ) {
+    //         // Access the line number of the current statement
+    //         int currentLine = current_copy->line;
+    //         // print put line number
+    //         cout << "line " << currentLine << endl;
 
-            // Unlink and get current program
-            unlinking(current_copy,next_copy);
+    //         // Unlink and get current program
+    //         unlinking(current_copy,next_copy);
 
-            programgraph_print(current_copy); 
+    //         programgraph_print(current_copy); 
 
-            // if not the last statement, relink
-            if (this->LastStatement == false) {
-              // relink the program
-              linking(current_copy, next_copy);}
-          }
-      else if (this->State == "Completed"){
-          cout << "completed execution" << endl;
-          // this->State = "Completed"
-    }
+    //         // if not the last statement, relink
+    //         if (this->LastStatement == false) {
+    //           // relink the program
+    //           linking(current_copy, next_copy);}
+    //       }
+    //   else if (this->State == "Completed"){
+    //       cout << "completed execution" << endl;
+    //       // this->State = "Completed"
+    // }
   }
 
     //
@@ -242,141 +242,79 @@ void Debugger::run()
   //
   // remove the breakpoint at line n. Output "breakpoint remove" of successfull. Else. "no such breakpoint"
   //
-  else if (cmd == "rb") {
+    else if (cmd == "rb") {
     int lineRemove;
     cin >> lineRemove;
     bool lineFound = false;
 
+      // Loop through existing breakpoint
+      for (size_t index = 0; index < this->VectorBreakpoint.size(); index++) {
+        if (this->VectorBreakpoint[index] == lineRemove) {
+          this->VectorBreakpoint.erase (this->VectorBreakpoint.begin() + index); // Convert index into iterator. Erase.
+          lineFound = true; // line found
+          cout << "breakpoint remove";
+          break;
+        }; // if
+      } // for
 
-    // Loop through existing breakpoint
-    for (size_t index = 0; index < this->VectorBreakpoint.size(); index++) {
-      if (this->VectorBreakpoint[index] == lineRemove) {
-        this->VectorBreakpoint.erase (this->VectorBreakpoint.begin() + index); // Convert index into iterator. Erase.
-        lineFound = true; // line found
-        cout << "breakpoint remove";
-        break;
-      }; // if
-    } // for
-
-    // If no line is found, then print "no such line"
-    if (lineFound == false) {
-      cout << "no such line";
+      // If no line is found, then print "no such line"
+      if (lineFound == false) {
+        cout << "no such line";
+      }
     }
-  }
 
   //  
   // List all breakpoint in ascending order. If no breakpoint, print "no breakpoints"
   //
-  else if (cmd == "lb" ) {
-
-    // If there is breakpointP(s), print in line in ascending order
-    if (this->VectorBreakpoint.size() != 0) {
-      sort(this->VectorBreakpoint.begin(), this->VectorBreakpoint.end());
-      cout << "breakpoints on lines: "; 
-      for (int numline : this->VectorBreakpoint){
-        cout << numline << " ";}
+    else if (cmd == "lb" ) {
+      // If there is breakpointP(s), print in line in ascending order
+      if (this->VectorBreakpoint.size() != 0) {
+        sort(this->VectorBreakpoint.begin(), this->VectorBreakpoint.end());
+        cout << "breakpoints on lines: "; 
+        for (int numline : this->VectorBreakpoint){
+          cout << numline << " ";}
+        }
+      // else, no breakpoint  
+      else { 
+        cout << "no breakpoints" << endl;
       }
-    // else, no breakpoint  
-    else { 
-      cout << "no breakpoints" << endl;
     }
-  }
   
     //
     // clear all breakpoints. Output "breakpoints cleared", even without no breakpoint"
     //
-  else if (cmd == "cb") {
-      this->VectorBreakpoint.clear();
-      cout << "breakpoints cleared" << endl;
-    }
-    else if (cmd == "s") {
-      StepHelper();
-      // // Check state
-      // bool GoodtoGo = true;
-      // if (this->State == "Completed") {
-      //   cout << "program has completed" << endl;
-      // }
+    else if (cmd == "cb") {
+        this->VectorBreakpoint.clear();
+        cout << "breakpoints cleared" << endl;
+      }
+      else if (cmd == "s") {
+        StepHelper();
+      } // else if cmd == s
 
-      // if (this->State == "Loaded") {
-      //   this->State = "Running"; // Change to Running
-      // }
-
-      // if (this->State == "Running") {
-      //   // check for breakpoiny
-      //   for (int line : this->VectorBreakpoint) {
-      //     if (line == current_execute->line) { // if a line match was found, check it had NOT been hit before
-      //       if (this->breakHitCounter != 1 ) {
-      //       cout << "hit breakpoint at line " << current_execute->line << endl; // Print
-      //       this->breakHitCounter++;  // Increase counter
-      //       GoodtoGo = false; // Set GoodtoGo to be false
-      //       break;}
-      //      else {
-      //       GoodtoGo = true; // if it had been already hit before, then good to go
-      //       break;}
-      //     }
-      //   } 
-      //   // } // if had not hit a breakpoint
-
-      //   if (GoodtoGo == true ) {
-      //   // reset break hit counter for 
-      //     this->breakHitCounter = 0 ;
-      //     GoodtoGo = true;
-
-      //   // Get the next statement and unlink
-      //   unlinking(current_execute,next_execute);
-       
-      //   // Call  execute() to execute the current statement
-      //   struct ExecuteResult results = execute(current_execute, this->Memory);
-
-      //   // If error, put state as completed and link again, if applicable  
-      //   if (results.Success == false) {
-      //       this->State = "Completed";
-      //       //If not the last statement, link again
-      //       if (this->LastStatement == false) {
-      //         linking(current_execute, next_execute);}}
-
-      //   // If run successfully      
-      //   else {
-      //       // If not the last statement, link and advance
-      //       if (this->LastStatement == false) {
-      //           // relink the program
-      //             linking(current_execute, next_execute);
-
-      //           // Advance current to be next.
-      //             advancing(current_execute,next_execute);}
-
-      //         // else, if the last statement, change state to Completed. Program has ended
-      //         else { 
-      //           this->State = "Completed";}
-      //      } // else if run successfully  
-      //   }
-      // }// if running
-    } // else if cmd == s
-
-    else if (cmd == "h") {
+      else if (cmd == "h") {
+        
+        cout << "Available commands:"
+          << endl << "r -> Run the program / continue from a breakpoint"
+          << endl << "s -> Step to next stmt by executing current stmt"
+          << endl << "b n -> Breakpoint at line n"
+          << endl << "rb n -> Remove breakpoint at line n"
+          << endl << "lb -> List all breakpoints"
+          << endl << "cb -> Clear all breakpoints"
+          << endl << "p varname -> Print variable"
+          << endl << "pg -> Program graph"
+          << endl << "sm -> Show memory contents"
+          << endl << "ss -> Show state of debugger"
+          << endl << "w -> What line are we on?"
+          << endl << "q -> Quit the debugger"
+          << endl;
+      }
+      else {
+        cout << "unknown command" << endl;
+      }
       
-      cout << "Available commands:"
-        << endl << "r -> Run the program / continue from a breakpoint"
-        << endl << "s -> Step to next stmt by executing current stmt"
-        << endl << "b n -> Breakpoint at line n"
-        << endl << "rb n -> Remove breakpoint at line n"
-        << endl << "lb -> List all breakpoints"
-        << endl << "cb -> Clear all breakpoints"
-        << endl << "p varname -> Print variable"
-        << endl << "pg -> Program graph"
-        << endl << "sm -> Show memory contents"
-        << endl << "ss -> Show state of debugger"
-        << endl << "w -> What line are we on?"
-        << endl << "q -> Quit the debugger"
-        << endl;
-    }
-    else {
-      cout << "unknown command" << endl;
-    }
+    }//while
     
-  }//while
-  
-}//run
+  }//run
 
 
 //
@@ -558,6 +496,7 @@ void Debugger::StepHelper() {
       if (line == current_execute->line) { // if a line match was found, check it had NOT been hit before
         if (this->breakHitCounter != 1 ) {
         cout << "hit breakpoint at line " << current_execute->line << endl; // Print
+        PrintLineHelper(false);
         this->breakHitCounter++;  // Increase counter
         this->GoodtoGo = false; // Set GoodtoGo to be false
         break;}
@@ -604,4 +543,52 @@ void Debugger::StepHelper() {
        } // else if run successfully  
     }
   }// if running
+}
+
+void Debugger::PrintLineHelper(bool printLineNum) {
+  // Create a copy of the current program to avoid influencing current program outside of of the w command (Else, using both w and s would result in a statement getting skipped)  
+  struct STMT* current_copy = current_execute;
+  struct STMT* next_copy;
+
+    if (this->State == "Loaded" ) {
+    // Access the line number of the first statement
+    int currentLine = this->Program->line;
+    // print put line number
+    if (printLineNum == true) {
+    cout << "line " << currentLine << endl;}
+
+    // Unlink and get current program
+    unlinking(current_copy,next_copy);
+    programgraph_print(current_copy); 
+
+    // if not the last statement, relink
+      if (this->LastStatement == false) {
+    // relink the program
+      linking(current_copy, next_copy);}
+                
+    //else, it is completed  
+      else {
+      this->State = "Completed";}
+    } 
+  if (this->State == "Running" ) {
+      // Access the line number of the current statement
+      int currentLine = current_copy->line;
+      // print put line number
+      if (printLineNum == true)  {
+      cout << "line " << currentLine << endl;}
+
+      // Unlink and get current program
+      unlinking(current_copy,next_copy);
+
+      programgraph_print(current_copy); 
+
+      // if not the last statement, relink
+      if (this->LastStatement == false) {
+        // relink the program
+        linking(current_copy, next_copy);}
+    }
+  else if (this->State == "Completed"){
+      cout << "completed execution" << endl;
+      // this->State = "Completed"
+  }
 }
