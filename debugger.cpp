@@ -278,9 +278,7 @@ void Debugger::run()
     }
     else if (cmd == "s") {
       // Check state
-      // if (this->LastStatement == true) {
-      //   cout << "This is the last statement" << endl;
-      // }
+      bool GoodtoGo = true;
       if (this->State == "Completed") {
         cout << "program has completed" << endl;
       }
@@ -292,18 +290,20 @@ void Debugger::run()
       if (this->State == "Running") {
         // if it had not already prevously hit a breakpoint, then check for breakpoint
         if (this->breakHitCounter != 1 ) {
+          cout << "breakhit counter not 1" << endl;
         // Check if the current line is a breakpoint
         for (int line : this->VectorBreakpoint) {
           if (line == current_execute->line) {
-            this->breakHitCounter++;
             cout << "hit breakpoint at line " << current_execute->line << endl;
+            GoodtoGo = false;
             break;
-          }} 
+          }  } 
         } // if had not hit a breakpoint
 
-        else {
-        // reset breakhit counter for next break point 
+        else if (GoodtoGo == true ) {
+        // reset breakhit counter for 
           this->breakHitCounter = 0 ;
+          GoodtoGo = true;
 
         // Get the next statement and unlink
         unlinking(current_execute,next_execute);
