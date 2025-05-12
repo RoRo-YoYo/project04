@@ -81,36 +81,43 @@ void Debugger::run()
     }
 
     //
-    // outputting the line # the debugger is going to execute next in the
-    // format “line n”. 
+    // outputting the line # the debugger is going to execute next in the format “line n”. 
     //
     else if (cmd == "w") {
-      // Access the line number of the current statement and print out statement
+      // Create a copy of the current program to avoid influencing current program outside of of the w command (Else, using both w and s would result in a statement getting skipped)  
+      struct STMT* current_copy = current_execute;
+      struct STMT* next_copy;
 
-      if (this->LastStatement != true) {
+      cout << "w - LastStatement:" << this->LastStatement << endl;
+      // programgraph_print(current_copy);
+      // programgraph_destroy(current_copy);
 
-      // Create a copy of the current program to avoid influencing it outside of of the w command (Else, using both w and s would result in statement getting skipped)  
-      STMT* current_copy = current_execute;
-      int currentLine = current_copy->line;
-      cout << "line " << currentLine << endl;
+      if (this->LastStatement == false) {      
+        if (this->State == "Loaded" ) {
+          // Access the line number of the first statement
+          int currentLine = this->Program->line;
+          // print put line number
+          cout << "line " << currentLine << endl;
+        }
+        else if (this->State == "Running") {
+            // Access the line number of the current statement
+            int currentLine = current_copy->line;
+            // print put line number
+            cout << "line " << currentLine << endl;
 
-      // Get the next statement and unlink
-      unlinking(current_copy,next_execute);
-      // cout << "unlinking" << endl;
-      // cout << current_copy << endl;
+            // Unlink and get current program
+            unlinking(current_copy,next_copy);
 
-      programgraph_print(current_copy);
+            programgraph_print(current_copy); 
 
-      // relink the program
-      linking(current_copy, next_execute);
-      // cout << "relink" << endl;
-          
-      // advance current and next. Unlinked again
-      advancing(current_copy,next_execute);
-      // cout << "advancing" << endl;
-      }
+            // // relink the program
+            linking(current_copy, next_copy);
+          }}
+      if (this->State == "Completed"){
+          cout << "completed execution" << endl;
 
     }
+  }
 
     //
     // prints information about the variable varname
@@ -141,7 +148,7 @@ void Debugger::run()
         else if (value->value_type  == RAM_TYPE_REAL) {
           cout << name << " (real): " << value->types.d;}  
           
-        else if (value->value_type  == RAM_TYPE_PTR) {
+        else if (value->value_type  == RAM_TYPE_STR) {
           cout << name << " (str): " << value->types.s;}       
 
         else if (value->value_type  == RAM_TYPE_NONE) {
@@ -203,6 +210,31 @@ void Debugger::run()
   }
 
   //
+  // remove the breakpoint at line n. Output "breakpoint remove" of successfull. Else. "no such breakpoint"
+  //
+  else if (cmd == "rb") {
+    int lineRemove;
+    cin >> lineRemove;
+    bool lineFound = false;
+
+
+    // Loop through existing breakpoint
+    for (size_t index = 0; index < this->VectorBreakpoint.size(); index++) {
+      if (this->VectorBreakpoint[index] == lineRemove) {
+        this->VectorBreakpoint.erase (this->VectorBreakpoint.begin() + index); // Convert into iterator. Erase.
+        lineFound = true;
+        cout << "breakpoint remove";
+        break;
+      }; // if
+    } // for
+
+
+    if (lineFound == false) {
+      cout << "no such line";
+    }
+  }
+
+  //  
   // List all breakpoint in ascending order. If no breakpoint, print "no breakpoints"
   //
   else if (cmd == "lb" ) {
@@ -229,6 +261,9 @@ void Debugger::run()
     }
     else if (cmd == "s") {
       // Check state
+      if (this->LastStatement == true) {
+        cout << "This is the last statement" << endl;
+      }
       if (this->State == "Completed") {
         cout << "program has executed" << endl;
       }
