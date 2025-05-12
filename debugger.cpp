@@ -288,20 +288,23 @@ void Debugger::run()
       }
 
       if (this->State == "Running") {
-        // if it had not already prevously hit a breakpoint, then check for breakpoint
-        if (this->breakHitCounter != 1 ) {
-          cout << "breakhit counter not 1" << endl;
-        // Check if the current line is a breakpoint
+        // check for breakpoiny
         for (int line : this->VectorBreakpoint) {
-          if (line == current_execute->line) {
-            cout << "hit breakpoint at line " << current_execute->line << endl;
-            GoodtoGo = false;
-            break;
-          }  } 
-        } // if had not hit a breakpoint
+          if (line == current_execute->line) { // if a line match was found, check it had NOT been hit before
+            if (this->breakHitCounter != 1 ) {
+            cout << "hit breakpoint at line " << current_execute->line << endl; // Print
+            this->breakHitCounter++;  // Increase counter
+            GoodtoGo = false; // Set GoodtoGo to be false
+            break;}
+           else {
+            GoodtoGo = true; // if it had been already hit before, then good to go
+            break;}
+          }
+        } 
+        // } // if had not hit a breakpoint
 
-        else if (GoodtoGo == true ) {
-        // reset breakhit counter for 
+        if (GoodtoGo == true ) {
+        // reset break hit counter for 
           this->breakHitCounter = 0 ;
           GoodtoGo = true;
 
@@ -451,7 +454,7 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
       if (p->line == line) {
         this->lineNotFound = false;
         this->VectorBreakpoint.push_back(line);
-        // cout << "breakpoint set" << endl;
+        cout << "breakpoint set" << endl;
         break;
       }
       p = assignment->next_stmt;
@@ -462,7 +465,7 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
       if (p->line == line) {
         this->lineNotFound = false;
         this->VectorBreakpoint.push_back(line);
-        // cout << "breakpoint set" << endl;
+        cout << "breakpoint set" << endl;
         break;
       }
        p = function_call->next_stmt;
@@ -475,7 +478,7 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
       if (true_path->line == line) {
         this->lineNotFound = false;
         this->VectorBreakpoint.push_back(line);
-        // cout << "breakpoint set" << endl;
+        cout << "breakpoint set" << endl;
         break;
       }
 
@@ -488,7 +491,7 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
         if (false_path->line == line) {
           this->lineNotFound = false;
           this->VectorBreakpoint.push_back(line);
-          // cout << "breakpoint set" << endl;
+          cout << "breakpoint set" << endl;
           break;
         }
         BreakLineHelper(line,false_path,if_then_else->next_stmt);
@@ -505,7 +508,7 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
       if (loop_body->line == line) {
         this->lineNotFound = false;
         this->VectorBreakpoint.push_back(line);
-        // cout << "breakpoint set" << endl;
+        cout << "breakpoint set" << endl;
         break;
       }
       BreakLineHelper(line,loop_body,p);
@@ -518,7 +521,7 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
       if (p->line == line) {
         this->lineNotFound = false;
         this->VectorBreakpoint.push_back(line);
-        // cout << "breakpoint set" << endl;
+        cout << "breakpoint set" << endl;
         break;
       }
       p = pass->next_stmt;
