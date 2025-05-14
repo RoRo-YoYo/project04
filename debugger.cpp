@@ -193,7 +193,6 @@ void Debugger::run()
         if (numLine == line) {
           lineNotFound = false;
           cout << "breakpoint already exists" << endl;
-          // COUT HERE THE CURRENT STATEMENT
         }}
 
       if (this->lineNotFound == true) {
@@ -427,7 +426,12 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
        p = function_call->next_stmt;
     }
     else if (p->stmt_type == STMT_IF_THEN_ELSE) {
-      
+      // Check the if_else_then statement itself.
+      if (p->line == line) {
+        this->lineNotFound = false;
+        this->VectorBreakpoint.push_back(line);
+        cout << "breakpoint set" << endl;
+      }
       // cout << "if stmt" << endl; // print if statement
       struct STMT_IF_THEN_ELSE* if_then_else = p->types.if_then_else; // Access the STMT_IF_THEN_ELSE struct
       struct STMT* true_path = if_then_else->true_path; // Go inside the if statement body and recurse print
@@ -437,7 +441,6 @@ void Debugger::BreakLineHelper(int line,struct STMT* p,struct STMT* stopper) {
         cout << "breakpoint set" << endl;
         break;
       }
-
       BreakLineHelper(line,true_path,if_then_else->next_stmt); 
 
       struct STMT* false_path = if_then_else->false_path; //  print 
@@ -504,6 +507,25 @@ void Debugger::StepHelper(struct STMT*& current_execute, struct STMT*& next_exec
     for (int line : this->VectorBreakpoint) {
       if (line == current_execute->line) { // if a line match was found, check it had NOT been hit before
         if (this->breakHitCounter != 1 ) {
+          if (current_execute->stmt_type == STMT_IF_THEN_ELSE) {
+            struct STMT* current_copy = current_execute;
+            struct STMT* next = current_execute;
+            
+            // Save and turn the branches to nullptr to avoid printing them 
+            struct STMT* true_path_save = current_copy->types.if_then_else->true_path;
+            current_copy->types.if_then_else->true_path = nullptr;
+
+            struct STMT* false_path_save = current_copy->types.if_then_else->false_path;
+            current_copy->types.if_then_else->false_path = nullptr;
+
+            struct STMT* nextStatement_save = current_copy->types.if_then_else->next_stmt;
+            current_copy->types.if_then_else->next_stmt = nullptr;
+
+          // Once printed, connect it back together
+          current_copy->types.if_then_else->true_path = true_path_save;
+          current_copy->types.if_then_else->false_path = false_path_save;
+          current_copy->types.if_then_else->next_stmt = nextStatement_save;}
+
         cout << "hit breakpoint at line " << current_execute->line << endl; // Print
         PrintLineHelper(false);
         this->breakHitCounter++;  // Increase counter
@@ -544,22 +566,17 @@ void Debugger::StepHelper(struct STMT*& current_execute, struct STMT*& next_exec
       else {
         // if condition was not met, then go to false path
         if (condition_expression->types.i == 0) {
-          // struct STMT* false_path_current = current_execute->types.if_then_else->false_path;
-          // struct STMT* false_path_next;
-          // ram_free_value(condition_expression);
-          // StepHelper(false_path_current,false_path_next);       
-          NULL;
-        }
-
-        //else, go to true path
-        else  {
-          // cout << "Going to true path" << endl;
           linking(current_execute, next_execute); // Link it back again to avoid losing the next statement
           ram_free_value(condition_expression); // free copy of ram
-          current_execute = current_execute->types.if_then_else->true_path;
-          // this->Checking_for_otherlaststatement = true;
-          unlinking(current_execute, next_execute);
-          // cout << "True path unlinked" << endl;
+          current_execute = current_execute->types.if_then_else->false_path; // Make false path the current
+          unlinking(current_execute, next_execute); // Unlink again, now next_execute is the next statement from within the if_else_then     
+        }
+        //else, go to true path
+        else  {
+          linking(current_execute, next_execute); // Link it back again to avoid losing the next statement from within the if_else_then  
+          ram_free_value(condition_expression); // free copy of ram
+          current_execute = current_execute->types.if_then_else->true_path; // Make true path the current
+          unlinking(current_execute, next_execute); // Unlink again 
         }
     }  
   }
