@@ -648,7 +648,27 @@ void Debugger::PrintLineHelper(bool printLineNum) {
       // Unlink and get current program
       unlinking(current_copy,next_copy);
 
-      programgraph_print(current_copy); 
+      if (current_copy->stmt_type == STMT_IF_THEN_ELSE) {
+          // Save and turn the branches to nullptr to avoid printing them 
+          struct STMT* true_path_save = current_copy->types.if_then_else->true_path;
+          current_copy->types.if_then_else->true_path = nullptr;
+
+          struct STMT* false_path_save = current_copy->types.if_then_else->false_path;
+          current_copy->types.if_then_else->false_path = nullptr;
+
+          struct STMT* nextStatement_save = current_copy->types.if_then_else->next_stmt;
+          current_copy->types.if_then_else->next_stmt = nullptr;
+
+          programgraph_print(current_copy); 
+
+          // Once printed, connect it back together
+          current_copy->types.if_then_else->true_path = true_path_save;
+          current_copy->types.if_then_else->false_path = false_path_save;
+          current_copy->types.if_then_else->next_stmt = nextStatement_save;
+      }  
+
+      else {
+        programgraph_print(current_copy); } // Avoid double printing when current_copy->stmt_type == STMT_IF_THEN_ELSE
 
       // if not the last statement, relink
       if (this->LastStatement == false) {
