@@ -1,0 +1,15 @@
+pg
+b 10
+r
+w
+s
+w
+s
+w
+ss
+s
+w
+ss
+s
+sm
+q

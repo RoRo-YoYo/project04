@@ -1,0 +1,26 @@
+pg
+s
+s
+s
+s
+s
+99
+w
+s
+w
+s
+w
+s
+w
+s
+w
+b 27
+b 31
+b 40
+r
+r
+lb
+s
+w
+sm
+q

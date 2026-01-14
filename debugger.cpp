@@ -509,24 +509,6 @@ void Debugger::StepHelper(struct STMT*& current_execute, struct STMT*& next_exec
     for (int line : this->VectorBreakpoint) {
       if (line == current_execute->line) { // if a line match was found, check it had NOT been hit before
         if (this->breakHitCounter != 1 ) {
-          if (current_execute->stmt_type == STMT_IF_THEN_ELSE) {
-            struct STMT* current_copy = current_execute;
-            struct STMT* next = current_execute;
-            
-            // Save and turn the branches to nullptr to avoid printing them 
-            struct STMT* true_path_save = current_copy->types.if_then_else->true_path;
-            current_copy->types.if_then_else->true_path = nullptr;
-
-            struct STMT* false_path_save = current_copy->types.if_then_else->false_path;
-            current_copy->types.if_then_else->false_path = nullptr;
-
-            struct STMT* nextStatement_save = current_copy->types.if_then_else->next_stmt;
-            current_copy->types.if_then_else->next_stmt = nullptr;
-
-          // Once printed, connect it back together
-          current_copy->types.if_then_else->true_path = true_path_save;
-          current_copy->types.if_then_else->false_path = false_path_save;
-          current_copy->types.if_then_else->next_stmt = nextStatement_save;}
 
         cout << "hit breakpoint at line " << current_execute->line << endl; // Print
         PrintLineHelper(false);
@@ -636,6 +618,7 @@ void Debugger::StepHelper(struct STMT*& current_execute, struct STMT*& next_exec
        } // else if run successfully  
       }
       else {
+          // Allow the acutal else_if_then statement to be shown during instead of goign straight to the inside
           if (this->FollowPath == true ) {
           linking(current_execute, next_execute);
           current_execute = current_execute->types.if_then_else->true_path; 

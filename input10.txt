@@ -1,0 +1,49 @@
+pg
+w
+b 2
+s
+w
+s
+w
+b 6
+r
+p z
+s
+w
+p z
+s
+w
+p z
+b 9
+p mytrue
+s
+w
+p mytrue
+s
+w
+p mytrue
+s 
+w
+p mytrue
+b 17
+b 17
+lb
+s
+w
+rb 17
+s
+w
+b 17
+b 22
+b 24
+lb
+cb
+b 24
+b 22
+b 17
+lb
+r
+r
+ss
+sm
+q

@@ -1,0 +1,14 @@
+pg
+w
+b 6
+r
+s
+500
+b 29
+b 33
+r
+s
+w
+ss
+sm
+q

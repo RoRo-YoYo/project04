@@ -1,0 +1,16 @@
+pg
+w
+b 11
+r
+400
+b 17
+r
+s
+w
+s
+w
+s
+w
+ss
+sm
+q

@@ -1,0 +1,12 @@
+pg
+b 7
+r
+w
+r
+w
+ss
+r
+w
+ss
+sm
+q

@@ -1,0 +1,31 @@
+pg
+b 2
+b 17
+b 6
+b 7
+b 11
+lb
+rb 7
+rb 11
+lb
+ss
+r
+w
+r
+w
+r
+w
+sm
+ss
+b 22
+b 24
+lb
+r
+cb
+ss
+r
+sm
+ss
+r
+s
+q

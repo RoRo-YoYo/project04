@@ -1,0 +1,26 @@
+pg
+ss
+lb
+b 7
+lb
+r
+2.0
+w
+p x
+s
+w
+p x
+b 10
+r
+16.0
+w
+p e
+s
+w
+p e
+lb
+ss
+r
+ss
+sm
+q

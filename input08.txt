@@ -1,0 +1,22 @@
+pg
+s
+s
+s
+w
+b 12
+b 14
+b 15
+lb
+rb 12
+r
+w
+s
+s
+p x
+b 22
+b 24
+cb
+r
+ss
+sm
+q

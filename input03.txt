@@ -1,0 +1,33 @@
+pg
+w
+ss
+s
+ss
+s
+ss
+s
+ss
+w
+s
+10.5
+s
+sm
+s
+2.2
+s
+p x
+p e
+s
+s
+p result
+s
+p result
+s
+w
+sm
+s
+w
+s
+w
+ss
+q
